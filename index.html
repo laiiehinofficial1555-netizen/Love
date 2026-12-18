@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Dearest Love</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Base & Dreamy Romantic Gradient Background */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 35%, #4a1535 0%, #2b0f26 42%, #140814 78%, #0a040c 100%);
+            color: #fdf2f8;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            cursor: default;
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .font-script {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* Full-Screen Canvas Layers */
+        #ambient-canvas, #burst-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        #ambient-canvas { z-index: 1; }
+        #burst-canvas { z-index: 35; }
+
+        /* Center Scene */
+        .scene {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            perspective: 1000px;
+        }
+
+        /* Soft Radial Halo Behind Heart */
+        .heart-halo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(244, 114, 182, 0.45) 0%, rgba(251, 113, 133, 0.2) 45%, transparent 72%);
+            transform: translate(-50%, -50%) scale(1);
+            filter: blur(18px);
+            pointer-events: none;
+            z-index: 2;
+            animation: haloPulse 2.8s ease-in-out infinite;
+            transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .heart-halo.opened {
+            transform: translate(-50%, -50%) scale(2.6);
+            opacity: 0.7;
+        }
+
+        @keyframes haloPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.65; }
+            50% { transform: translate(-50%, -50%) scale(1.22); opacity: 0.95; }
+        }
+
+        /* 3D Glowing Heart Button */
+        .heart-wrapper {
+            position: relative;
+            width: 190px;
+            height: 175px;
+            cursor: pointer;
+            z-index: 15;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+        }
+
+        .heart-wrapper.idle {
+            animation: heartBeat 2s ease-in-out infinite;
+        }
+
+        .heart-wrapper.idle:hover {
+            animation: heartHover 0.9s ease-in-out infinite;
+        }
+
+        .heart-wrapper.opened {
+            transform: scale(1.85);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.1); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.07); }
+            70% { transform: scale(1); }
+        }
+
+        @keyframes heartHover {
+            0%, 100% { transform: scale(1.08); }
+            50% { transform: scale(1.16); }
+        }
+
+        .heart-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 16px 32px rgba(225, 29, 72, 0.55)) drop-shadow(0 0 24px rgba(244, 114, 182, 0.45));
+        }
+
+        /* Prompt Label */
+        .invite-label {
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+        .invite-label.hidden-label {
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+        }
+
+        /* Glassmorphism Card */
+        .glass-panel {
+            background: rgba(36, 12, 32, 0.68);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(251, 207, 232, 0.22);
+            box-shadow:
+                0 25px 60px rgba(0, 0, 0, 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.18),
+                0 0 40px rgba(244, 114, 182, 0.14);
+        }
+
+        /* Love Letter Card Reveal */
+        .letter-card {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -44%) scale(0.82);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 40;
+            width: 92%;
+            max-width: 640px;
+            max-height: 82vh;
+            overflow-y: auto;
+            transition: all 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+            scrollbar-width: thin;
+            scrollbar-color: rgba(244, 114, 182, 0.35) transparent;
+        }
+
+        .letter-card.visible {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Polaroid-style Romantic Photo Frames */
+        .polaroid-frame {
+            background: linear-gradient(145deg, #fffafb 0%, #fce7f3 100%);
+            padding: 8px 8px 12px 8px;
+            border-radius: 12px;
+            box-shadow:
+                0 12px 28px rgba(0, 0, 0, 0.42),
+                0 0 18px rgba(244, 114, 182, 0.18);
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+            position: relative;
+        }
+
+        .polaroid-left {
+            transform: rotate(-3.5deg);
+        }
+
+        .polaroid-right {
+            transform: rotate(3.5deg);
+        }
+
+        .polaroid-frame:hover {
+            transform: rotate(0deg) scale(1.06) translateY(-4px);
+            z-index: 10;
+            box-shadow:
+                0 18px 36px rgba(0, 0, 0, 0.5),
+                0 0 26px rgba(251, 113, 133, 0.38);
+        }
+
+        .photo-slot {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            background: linear-gradient(135deg, #831843 0%, #be185d 45%, #fb7185 100%);
+        }
+
+        .photo-slot img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.45s ease;
+        }
+
+        .photo-slot:hover img {
+            transform: scale(1.05);
+        }
+
+        .photo-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(24, 6, 20, 0.52);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            color: #fdf2f8;
+            font-size: 0.72rem;
+            font-weight: 600;
+            backdrop-filter: blur(2px);
+        }
+
+        .photo-slot:hover .photo-overlay {
+            opacity: 1;
+        }
+
+        .polaroid-caption {
+            width: 100%;
+            background: transparent;
+            border: none;
+            text-align: center;
+            color: #831843;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-top: 6px;
+            padding: 2px 4px;
+            border-radius: 6px;
+            outline: none;
+            transition: background-color 0.2s ease;
+        }
+
+        .polaroid-caption:focus {
+            background-color: rgba(244, 114, 182, 0.14);
+        }
+
+        /* Typing Cursor */
+        .typing-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.1em;
+            background-color: #fbcfe8;
+            vertical-align: middle;
+            margin-left: 2px;
+            animation: blinkCursor 0.85s step-end infinite;
+        }
+
+        @keyframes blinkCursor {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Shimmer Text Gradient */
+        .rose-shimmer {
+            background: linear-gradient(90deg, #fce7f3, #f9a8d4, #fde68a, #fb7185, #fce7f3);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerMove 5s linear infinite;
+        }
+
+        @keyframes shimmerMove {
+            to { background-position: 220% center; }
+        }
+
+        /* Subtle hint badge */
+        .hint-pill {
+            opacity: 0.72;
+            transition: opacity 0.3s ease;
+        }
+        .hint-pill:hover {
+            opacity: 1;
+        }
+
+        /* Polaroid Photo Frames */
+        .polaroid-frame {
+            background: #fdf2f8;
+            padding: 8px 8px 28px 8px;
+            border-radius: 6px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease;
+            position: relative;
+        }
+        .polaroid-left {
+            transform: rotate(-3.5deg);
+        }
+        .polaroid-right {
+            transform: rotate(3.5deg);
+        }
+        .polaroid-frame:hover {
+            transform: rotate(0deg) scale(1.06);
+            box-shadow: 0 18px 36px rgba(244, 114, 182, 0.32), 0 8px 20px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+        .polaroid-img-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            overflow: hidden;
+            border-radius: 3px;
+            background: #4a1535;
+            cursor: pointer;
+        }
+        .polaroid-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(20, 8, 20, 0.55);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .polaroid-img-wrap:hover .polaroid-overlay {
+            opacity: 1;
+        }
+
+        /* Playful No Button Smooth Transition */
+        #no-btn {
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+            position: relative;
+            z-index: 5;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center relative min-h-screen">
+
+    <!-- Ambient Twinkling Stars & Floating Petals Canvas -->
+    <canvas id="ambient-canvas"></canvas>
+
+    <!-- Heart Burst, Petals & Golden Sparkles Canvas -->
+    <canvas id="burst-canvas"></canvas>
+
+    <video id="romantic-video" preload="auto" loop playsinline class="hidden">
+        <source src="img/v1c044g50000dba6cnnog65r1gjoeod0.mp4" type="video/mp4">
+    </video>
+
+    <!-- Top Bar: Subtle Hint & Sound Toggle -->
+    <header class="fixed top-4 left-4 right-4 z-50 flex items-center justify-between pointer-events-none">
+        <div class="hint-pill glass-panel pointer-events-auto px-3.5 py-2 rounded-full text-xs sm:text-sm text-pink-200/90 flex items-center gap-1.5">
+            <span>✨</span>
+            <span class="hidden sm:inline">khg jrean pek muk jas ngob hx pov </span>
+            <span class="sm:hidden">Tap anywhere for hearts</span>
+        </div>
+
+        <button id="sound-toggle" type="button" aria-label="Toggle romantic song"
+            class="glass-panel pointer-events-auto flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-pink-100 hover:text-white hover:bg-pink-900/40 transition active:scale-95 cursor-pointer">
+            <svg id="sound-on-icon" class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+            </svg>
+            <svg id="sound-off-icon" class="w-4 h-4 text-pink-300/60 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+            </svg>
+            <span id="sound-label">Song On</span>
+        </button>
+    </header>
+
+    <!-- Centerpiece Interactive Heart Scene -->
+    <main class="scene w-full px-4">
+        <div id="heart-halo" class="heart-halo"></div>
+
+        <div id="heart-wrapper" class="heart-wrapper idle" role="button" tabindex="0" aria-label="Click to open my heart">
+            <!-- 3D-Styled Glowing SVG Heart -->
+            <svg class="heart-svg" viewBox="0 0 200 185" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="heartGrad" cx="35%" cy="28%" r="72%">
+                        <stop offset="0%" stop-color="#fda4af"/>
+                        <stop offset="32%" stop-color="#fb7185"/>
+                        <stop offset="68%" stop-color="#e11d48"/>
+                        <stop offset="100%" stop-color="#881337"/>
+                    </radialGradient>
+                    <linearGradient id="glossGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
+                        <stop offset="55%" stop-color="#ffe4e6" stop-opacity="0.18"/>
+                        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>
+                <!-- Heart Body -->
+                <path d="M100 172 C95 168 18 118 18 58 C18 28 42 8 68 8 C84 8 95 17 100 28 C105 17 116 8 132 8 C158 8 182 28 182 58 C182 118 105 168 100 172 Z" fill="url(#heartGrad)"/>
+                <!-- Soft 3D Inner Rim Highlight -->
+                <path d="M68 18 C47 18 30 34 30 56 C30 68 35 81 44 94 C40 78 44 54 62 39 C75 28 89 28 96 34 C91 24 81 18 68 18 Z" fill="url(#glossGrad)"/>
+                <!-- Specular Dot -->
+                <ellipse cx="58" cy="44" rx="11" ry="6" transform="rotate(-32 58 44)" fill="rgba(255,255,255,0.65)"/>
+            </svg>
+        </div>
+
+        <!-- Callout Label -->
+        <div id="invite-label" class="invite-label mt-8 text-center z-20">
+            <p class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full glass-panel text-pink-200 font-medium text-sm sm:text-base tracking-wide shadow-lg animate-pulse">
+                <svg class="w-4 h-4 text-rose-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/>
+                </svg>
+                Click tv bbe berk bsd ng hx 
+            </p>
+        </div>
+    </main>
+
+    <!-- Revealed Glassmorphism Love Letter Card -->
+    <section id="letter-card" class="letter-card">
+        <div class="glass-panel rounded-3xl p-5 sm:p-8 text-center relative overflow-y-auto max-h-[90vh]">
+            <!-- Subtle decorative header -->
+            <div class="text-2xl sm:text-3xl mb-1">💌</div>
+            <h1 id="letter-title" class="font-display text-2xl sm:text-3xl font-bold rose-shimmer leading-tight mb-3">
+                Sdanh nhenh MeyLy
+            </h1>
+
+            <!-- Two Tilted Polaroid Photo Frames -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 max-w-[420px] mx-auto mb-5 px-2">
+                <!-- Photo Frame 1 -->
+                <div class="polaroid-frame polaroid-left">
+                    <div class="polaroid-img-wrap" data-upload-target="photo-input-1">
+                        <img id="photo-preview-1" src="img/photo_2026-12-18_10-48-36.jpg" alt="Our First Memory" class="w-full h-full object-cover">
+                        <div id="photo-placeholder-1" class="w-full h-full hidden items-center justify-center bg-gradient-to-br from-rose-300 via-pink-400 to-purple-500">
+                            <svg viewBox="0 0 120 90" class="w-full h-full">
+                                <rect width="120" height="90" fill="url(#pGrad1)"/>
+                                <defs>
+                                    <linearGradient id="pGrad1" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#fda4af"/>
+                                        <stop offset="100%" stop-color="#881337"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="92" cy="24" r="12" fill="#fef08a" opacity="0.85"/>
+                                <path d="M60 66 C56 62 34 46 34 31 C34 22 41 16 49 16 C54 16 58 19 60 23 C62 19 66 16 71 16 C79 16 86 22 86 31 C86 46 64 62 60 66 Z" fill="#fff1f2" opacity="0.92"/>
+                            </svg>
+                        </div>
+                        <div class="polaroid-overlay text-white text-xs font-medium gap-1">
+                            <span>📷</span>
+                            <span>Change Photo</span>
+                        </div>
+                    </div>
+                    <input id="photo-input-1" type="file" accept="image/*" class="hidden">
+                    <div contenteditable="true" spellcheck="false"
+                        class="font-script text-base sm:text-lg text-rose-900 mt-1.5 text-center outline-none focus:bg-rose-100/80 rounded px-1">
+                        Our First Memory
+                    </div>
+                </div>
+
+                <!-- Photo Frame 2 -->
+                <div class="polaroid-frame polaroid-right">
+                    <div class="polaroid-img-wrap" data-upload-target="photo-input-2">
+                        <img id="photo-preview-2" src="img/photo_2026-12-18_10-48-47.jpg" alt="My Favorite Smile" class="w-full h-full object-cover">
+                        <div id="photo-placeholder-2" class="w-full h-full hidden items-center justify-center bg-gradient-to-br from-amber-200 via-rose-400 to-fuchsia-600">
+                            <svg viewBox="0 0 120 90" class="w-full h-full">
+                                <defs>
+                                    <linearGradient id="pGrad2" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#fbcfe8"/>
+                                        <stop offset="100%" stop-color="#701a75"/>
+                                    </linearGradient>
+                                </defs>
+                                <rect width="120" height="90" fill="url(#pGrad2)"/>
+                                <circle cx="30" cy="22" r="2.5" fill="#fef08a"/>
+                                <circle cx="88" cy="18" r="2" fill="#ffffff"/>
+                                <circle cx="96" cy="40" r="2.5" fill="#fde68a"/>
+                                <circle cx="22" cy="52" r="1.8" fill="#ffffff"/>
+                                <path d="M60 66 C57 63 38 49 38 35 C38 27 44 22 51 22 C55 22 58 25 60 28 C62 25 65 22 69 22 C76 22 82 27 82 35 C82 49 63 63 60 66 Z" fill="#fde047" opacity="0.92"/>
+                            </svg>
+                        </div>
+                        <div class="polaroid-overlay text-white text-xs font-medium gap-1">
+                            <span>📷</span>
+                            <span>Change Photo</span>
+                        </div>
+                    </div>
+                    <input id="photo-input-2" type="file" accept="image/*" class="hidden">
+                    <div contenteditable="true" spellcheck="false"
+                        class="font-script text-base sm:text-lg text-rose-900 mt-1.5 text-center outline-none focus:bg-rose-100/80 rounded px-1">
+                        My Favorite Smile
+                    </div>
+                </div>
+            </div>
+
+            <!-- Typed Main Note / Question -->
+            <div class="min-h-[56px] flex items-center justify-center mb-3 px-2">
+                <p class="font-sans text-xl sm:text-2xl text-pink-50 font-medium tracking-normal drop-shadow">
+                    <span id="typed-text"></span><span id="typing-cursor" class="typing-cursor"></span>
+                </p>
+            </div>
+
+            <!-- Interactive Yes / No Buttons -->
+            <div id="answer-controls" class="relative flex items-center justify-center gap-4 min-h-[56px] mb-3">
+                <button id="yes-btn" type="button"
+                    class="px-7 py-2.5 rounded-full bg-gradient-to-r from-emerald-400 via-rose-500 to-pink-200 hover:from-rose-400 hover:to-pink-400 text-white font-semibold text-base shadow-lg shadow-rose-500/35 transition transform hover:scale-110 active:scale-95 cursor-pointer">
+                    Yes bat khg kr ban dea ❤️
+                </button>
+                <button id="no-btn" type="button"
+                    class="px-7 py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-pink-200/35 text-pink-100 font-semibold text-base shadow-md cursor-pointer">
+                    No
+                </button>
+            </div>
+
+            <!-- Playful / Celebration Response Text -->
+            <p id="response-msg" class="text-sm sm:text-base font-medium text-amber-200 min-h-[24px] mb-4 transition-all duration-300"></p>
+
+            <!-- Replay Button -->
+            <button id="replay-btn" type="button"
+                class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-pink-200/25 text-pink-100 font-medium text-xs sm:text-sm transition transform hover:scale-105 active:scale-95 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                Replay
+            </button>
+        </div>
+    </section>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // ---------------------------------------------------------
+            // DOM Elements
+            // ---------------------------------------------------------
+            const heartWrapper = document.getElementById('heart-wrapper');
+            const heartHalo = document.getElementById('heart-halo');
+            const inviteLabel = document.getElementById('invite-label');
+            const letterCard = document.getElementById('letter-card');
+            const letterTitle = document.getElementById('letter-title');
+            const typedTextEl = document.getElementById('typed-text');
+            const typingCursor = document.getElementById('typing-cursor');
+            const replayBtn = document.getElementById('replay-btn');
+            const soundToggle = document.getElementById('sound-toggle');
+            const soundOnIcon = document.getElementById('sound-on-icon');
+            const soundOffIcon = document.getElementById('sound-off-icon');
+            const soundLabel = document.getElementById('sound-label');
+            const romanticVideo = document.getElementById('romantic-video');
+            const answerControls = document.getElementById('answer-controls');
+            const yesBtn = document.getElementById('yes-btn');
+            const noBtn = document.getElementById('no-btn');
+            const responseMsg = document.getElementById('response-msg');
+
+            const ambientCanvas = document.getElementById('ambient-canvas');
+            const ambientCtx = ambientCanvas.getContext('2d');
+            const burstCanvas = document.getElementById('burst-canvas');
+            const burstCtx = burstCanvas.getContext('2d');
+
+            let isOpened = false;
+            let soundEnabled = true;
+            romanticVideo.muted = false;
+            romanticVideo.volume = 0.7;
+            let typingTimer = null;
+
+            const currentTitle = 'For o MeyLy';
+            const currentMessage = 'Stop khg b tv nr bbe b dg khus hx b lg hean keg ot good night bbe tt hx na pov meas bos b . b slanh bbe seng ey ng ma ngai ma ngai slanh jg leb hx dg ot nv ta ngai b leb bbe bat te ot ta cute cute jg, mnus ey kran ta ngerb pi keg kr kur oy slanh dea yis❤️ and than b ng slanh bbe rohut tv na slanh ot brea brol te  ';
+            let noDodgeCount = 0;
+
+            // ---------------------------------------------------------
+            // Polaroid Photo Upload Handlers (FileReader)
+            // ---------------------------------------------------------
+            document.querySelectorAll('.polaroid-img-wrap').forEach((wrap) => {
+                wrap.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const inputId = wrap.dataset.uploadTarget;
+                    const fileInput = document.getElementById(inputId);
+                    if (fileInput) fileInput.click();
+                });
+            });
+
+            [1, 2].forEach((num) => {
+                const input = document.getElementById(`photo-input-${num}`);
+                const preview = document.getElementById(`photo-preview-${num}`);
+                const placeholder = document.getElementById(`photo-placeholder-${num}`);
+                input.addEventListener('change', (e) => {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        preview.src = ev.target.result;
+                        preview.classList.remove('hidden');
+                        placeholder.classList.add('hidden');
+                    };
+                    reader.readAsDataURL(file);
+                });
+            });
+
+            // ---------------------------------------------------------
+            // Interactive Yes / No Button Handlers
+            // ---------------------------------------------------------
+            const playfulPrompts = [
+                'kom jg merl pov ? 🥺',
+                'ehhh stop khg b bbe snp jit 💗',
+                'Vai sin 🥺✨',
+                'okei tv bbe bat khg ! ❤️'
+            ];
+
+            function dodgeNoButton(e) {
+                if (e) e.stopPropagation();
+                noDodgeCount++;
+                const maxX = window.innerWidth < 480 ? 55 : 85;
+                const maxY = window.innerWidth < 480 ? 22 : 28;
+                const offsetX = (Math.random() - 0.5) * 2 * maxX;
+                const offsetY = (Math.random() - 0.5) * 2 * maxY;
+                noBtn.style.transform = `translate(${offsetX.toFixed(1)}px, ${offsetY.toFixed(1)}px)`;
+                responseMsg.textContent = playfulPrompts[(noDodgeCount - 1) % playfulPrompts.length];
+            }
+
+            noBtn.addEventListener('mouseenter', dodgeNoButton);
+            noBtn.addEventListener('click', dodgeNoButton);
+
+            yesBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                playRomanticChime();
+                const rect = yesBtn.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+
+                spawnHeartBurst(cx, cy, 95, 11.5);
+                setTimeout(() => spawnHeartBurst(cx - 120, cy - 50, 45, 8), 180);
+                setTimeout(() => spawnHeartBurst(cx + 120, cy - 50, 45, 8), 320);
+
+                answerControls.classList.add('hidden');
+                responseMsg.className = 'text-lg sm:text-xl font-bold rose-shimmer min-h-[32px] mb-4 transition-all duration-300';
+                responseMsg.textContent = 'jg mor bbe slanh bbe x 100 lerk kruy tver oy khg tt! ❤️';
+            });
+
+            // ---------------------------------------------------------
+            // Canvas Sizing
+            // ---------------------------------------------------------
+            function resizeCanvases() {
+                const dpr = window.devicePixelRatio || 1;
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+
+                ambientCanvas.width = w * dpr;
+                ambientCanvas.height = h * dpr;
+                ambientCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                burstCanvas.width = w * dpr;
+                burstCanvas.height = h * dpr;
+                burstCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            window.addEventListener('resize', resizeCanvases);
+            resizeCanvases();
+
+            // ---------------------------------------------------------
+            // Local Video Soundtrack
+            // ---------------------------------------------------------
+            function playRomanticChime() {
+                if (!soundEnabled) return;
+                romanticVideo.play().catch(() => {});
+            }
+
+            soundToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                soundEnabled = !soundEnabled;
+                if (soundEnabled) {
+                    romanticVideo.muted = false;
+                    romanticVideo.play().catch(() => {});
+                } else {
+                    romanticVideo.pause();
+                }
+                soundOnIcon.classList.toggle('hidden', !soundEnabled);
+                soundOffIcon.classList.toggle('hidden', soundEnabled);
+                soundLabel.textContent = soundEnabled ? 'Song On' : 'Muted';
+            });
+
+            // ---------------------------------------------------------
+            // Drawing Helpers
+            // ---------------------------------------------------------
+            function drawHeartShape(ctx, x, y, size) {
+                ctx.beginPath();
+                const topCurveHeight = size * 0.3;
+                ctx.moveTo(x, y + topCurveHeight);
+                ctx.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + topCurveHeight);
+                ctx.bezierCurveTo(x - size / 2, y + (size + topCurveHeight) / 2, x, y + (size + topCurveHeight) / 1.15, x, y + size);
+                ctx.bezierCurveTo(x, y + (size + topCurveHeight) / 1.15, x + size / 2, y + (size + topCurveHeight) / 2, x + size / 2, y + topCurveHeight);
+                ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + topCurveHeight);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            function drawPetalShape(ctx, x, y, size) {
+                ctx.beginPath();
+                ctx.ellipse(x, y, size * 0.45, size, Math.PI / 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            function drawSparkle(ctx, x, y, outerR, innerR) {
+                let rot = (Math.PI / 2) * 3;
+                const step = Math.PI / 4;
+                ctx.beginPath();
+                ctx.moveTo(x, y - outerR);
+                for (let i = 0; i < 4; i++) {
+                    ctx.lineTo(x + Math.cos(rot) * outerR, y + Math.sin(rot) * outerR);
+                    rot += step;
+                    ctx.lineTo(x + Math.cos(rot) * innerR, y + Math.sin(rot) * innerR);
+                    rot += step;
+                }
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // ---------------------------------------------------------
+            // Ambient Layer: Twinkling Stars & Drifting Hearts/Petals
+            // ---------------------------------------------------------
+            const stars = [];
+            const floaters = [];
+
+            function initAmbient() {
+                stars.length = 0;
+                floaters.length = 0;
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+
+                const starCount = Math.min(90, Math.floor((w * h) / 11000));
+                for (let i = 0; i < starCount; i++) {
+                    stars.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        r: Math.random() * 1.6 + 0.5,
+                        phase: Math.random() * Math.PI * 2,
+                        speed: Math.random() * 0.025 + 0.01
+                    });
+                }
+
+                const floaterCount = Math.min(24, Math.floor(w / 55));
+                for (let i = 0; i < floaterCount; i++) {
+                    floaters.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        size: Math.random() * 11 + 6,
+                        vx: (Math.random() - 0.5) * 0.45,
+                        vy: -(Math.random() * 0.55 + 0.2),
+                        sway: Math.random() * Math.PI * 2,
+                        type: Math.random() < 0.55 ? 'heart' : 'petal',
+                        alpha: Math.random() * 0.28 + 0.12,
+                        color: Math.random() < 0.5 ? '#f9a8d4' : '#fda4af'
+                    });
+                }
+            }
+            initAmbient();
+
+            function drawAmbient() {
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                ambientCtx.clearRect(0, 0, w, h);
+
+                // Twinkling Stars
+                stars.forEach(s => {
+                    s.phase += s.speed;
+                    const opacity = 0.25 + (Math.sin(s.phase) + 1) * 0.35;
+                    ambientCtx.beginPath();
+                    ambientCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ambientCtx.fillStyle = `rgba(255, 241, 242, ${opacity})`;
+                    ambientCtx.fill();
+                });
+
+                // Drifting Glowing Hearts & Petals
+                floaters.forEach(f => {
+                    f.sway += 0.015;
+                    f.x += f.vx + Math.sin(f.sway) * 0.35;
+                    f.y += f.vy;
+
+                    if (f.y < -25) { f.y = h + 25; f.x = Math.random() * w; }
+                    if (f.x < -25) f.x = w + 25;
+                    if (f.x > w + 25) f.x = -25;
+
+                    ambientCtx.save();
+                    ambientCtx.globalAlpha = f.alpha;
+                    ambientCtx.fillStyle = f.color;
+                    if (f.type === 'heart') {
+                        drawHeartShape(ambientCtx, f.x, f.y, f.size);
+                    } else {
+                        drawPetalShape(ambientCtx, f.x, f.y, f.size * 0.8);
+                    }
+                    ambientCtx.restore();
+                });
+
+                requestAnimationFrame(drawAmbient);
+            }
+
+            // ---------------------------------------------------------
+            // Interactive Burst Canvas (Hearts, Petals, Golden Sparkles)
+            // ---------------------------------------------------------
+            const burstParticles = [];
+            const burstColors = ['#fb7185', '#f43f5e', '#f9a8d4', '#fbcfe8', '#fde68a', '#f59e0b', '#ffffff'];
+
+            function spawnHeartBurst(cx, cy, count = 48, power = 9) {
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = (Math.random() * 0.8 + 0.35) * power;
+                    const roll = Math.random();
+                    const type = roll < 0.45 ? 'heart' : (roll < 0.72 ? 'petal' : 'sparkle');
+
+                    burstParticles.push({
+                        x: cx,
+                        y: cy,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - (Math.random() * 3.5 + 1.5),
+                        size: type === 'sparkle' ? Math.random() * 6 + 3 : Math.random() * 14 + 8,
+                        color: burstColors[Math.floor(Math.random() * burstColors.length)],
+                        gravity: type === 'sparkle' ? 0.06 : 0.11,
+                        drag: 0.98,
+                        rotation: (Math.random() - 0.5) * 1.4,
+                        rotSpeed: (Math.random() - 0.5) * 0.08,
+                        alpha: 1,
+                        decay: Math.random() * 0.008 + 0.005,
+                        type
+                    });
+                }
+            }
+
+            function updateBurst() {
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                burstCtx.clearRect(0, 0, w, h);
+
+                for (let i = burstParticles.length - 1; i >= 0; i--) {
+                    const p = burstParticles[i];
+                    p.vx *= p.drag;
+                    p.vy = p.vy * p.drag + p.gravity;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rotation += p.rotSpeed;
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0) {
+                        burstParticles.splice(i, 1);
+                        continue;
+                    }
+
+                    burstCtx.save();
+                    burstCtx.globalAlpha = Math.max(0, p.alpha);
+                    burstCtx.translate(p.x, p.y);
+                    burstCtx.rotate(p.rotation);
+                    burstCtx.fillStyle = p.color;
+
+                    if (p.type === 'heart') {
+                        drawHeartShape(burstCtx, 0, -p.size / 2, p.size);
+                    } else if (p.type === 'petal') {
+                        drawPetalShape(burstCtx, 0, 0, p.size * 0.7);
+                    } else {
+                        drawSparkle(burstCtx, 0, 0, p.size, p.size * 0.3);
+                    }
+                    burstCtx.restore();
+                }
+
+                requestAnimationFrame(updateBurst);
+            }
+
+            // Click anywhere on screen for floating heart burst
+            document.addEventListener('click', (e) => {
+                if (e.target.closest('button') || e.target.closest('input') || e.target.closest('#heart-wrapper') || e.target.closest('.photo-slot')) {
+                    return;
+                }
+                spawnHeartBurst(e.clientX, e.clientY, 16, 5.5);
+            });
+
+            // ---------------------------------------------------------
+            // Interactive Photo Upload Frames (FileReader)
+            // ---------------------------------------------------------
+            document.querySelectorAll('.photo-slot').forEach(slot => {
+                const idx = slot.dataset.photoIndex;
+                const fileInput = document.getElementById(`photo-input-${idx}`);
+                const previewImg = document.getElementById(`photo-preview-${idx}`);
+                const placeholder = document.getElementById(`photo-placeholder-${idx}`);
+
+                const triggerUpload = (e) => {
+                    e.stopPropagation();
+                    fileInput.click();
+                };
+
+                slot.addEventListener('click', triggerUpload);
+                slot.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        triggerUpload(e);
+                    }
+                });
+
+                fileInput.addEventListener('change', (e) => {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+
+                    const reader = new FileReader();
+                    reader.onload = function (loadEvent) {
+                        previewImg.src = loadEvent.target.result;
+                        previewImg.classList.remove('hidden');
+                        placeholder.classList.add('hidden');
+                    };
+                    reader.readAsDataURL(file);
+                });
+            });
+
+            // ---------------------------------------------------------
+            // Typing Effect for the Love Letter
+            // ---------------------------------------------------------
+            function typeMessage(text) {
+                clearInterval(typingTimer);
+                typedTextEl.textContent = '';
+                typingCursor.style.display = 'inline-block';
+
+                let idx = 0;
+                typingTimer = setInterval(() => {
+                    if (idx < text.length) {
+                        typedTextEl.textContent += text.charAt(idx);
+                        idx++;
+                    } else {
+                        clearInterval(typingTimer);
+                    }
+                }, 38);
+            }
+
+            // ---------------------------------------------------------
+            // Open & Replay Logic
+            // ---------------------------------------------------------
+            function openMyHeart() {
+                if (isOpened) return;
+                isOpened = true;
+
+                playRomanticChime();
+
+                heartWrapper.classList.remove('idle');
+                heartWrapper.classList.add('opened');
+                heartHalo.classList.add('opened');
+                inviteLabel.classList.add('hidden-label');
+
+                const rect = heartWrapper.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+
+                // Magical multi-wave burst
+                spawnHeartBurst(cx, cy, 85, 11);
+                setTimeout(() => spawnHeartBurst(cx - 110, cy - 40, 35, 7), 220);
+                setTimeout(() => spawnHeartBurst(cx + 110, cy - 40, 35, 7), 380);
+
+                // Reveal letter card & start typing
+                setTimeout(() => {
+                    letterTitle.textContent = currentTitle;
+                    letterCard.classList.add('visible');
+                    typeMessage(currentMessage);
+                }, 340);
+            }
+
+            function replayAnimation() {
+                isOpened = false;
+                clearInterval(typingTimer);
+                letterCard.classList.remove('visible');
+                heartHalo.classList.remove('opened');
+                inviteLabel.classList.remove('hidden-label');
+
+                // Reset Yes/No buttons and response state
+                noDodgeCount = 0;
+                noBtn.style.transform = 'translate(0px, 0px)';
+                answerControls.classList.remove('hidden');
+                responseMsg.className = 'text-sm sm:text-base font-medium text-amber-200 min-h-[24px] mb-4 transition-all duration-300';
+                responseMsg.textContent = '';
+
+                heartWrapper.classList.remove('opened');
+                void heartWrapper.offsetWidth;
+                heartWrapper.classList.add('idle');
+            }
+
+            heartWrapper.addEventListener('click', openMyHeart);
+            heartWrapper.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openMyHeart();
+                }
+            });
+            replayBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                replayAnimation();
+            });
+
+            // ---------------------------------------------------------
+            // Initialize Animation Loops
+            // ---------------------------------------------------------
+            window.onload = function () {
+                drawAmbient();
+                updateBurst();
+            };
+        })();
+    </script>
+</body>
+</html>
+
+<!-- git init
+git add README.md
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/laiiehinofficial1555-netizen/Love.git
+git push -u origin main -->
